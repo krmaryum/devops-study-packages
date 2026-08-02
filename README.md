@@ -26,8 +26,7 @@ Each completed package normally contains:
 - shuffled questions and answer choices on every attempt;
 - a 25-minute timer and 80% passing score;
 - answer checking, score calculation, and short explanations;
-- topic-specific README instructions;
-- a downloadable ZIP containing the complete learning package.
+- topic-specific README instructions.
 
 Some packages also include practical commands, configuration examples, architecture decisions, troubleshooting guidance, labs, security considerations, and interview distinctions.
 
@@ -35,64 +34,65 @@ Some packages also include practical commands, configuration examples, architect
 
 ### Core DevOps and Linux track
 
+Select a package name to open its folder. These relative links assume this README is stored in the repository root beside the package folders.
+
 | No. | Study package | Main coverage | Status |
 |---:|---|---|:---:|
-| 01 | Ansible Fundamentals | Inventory, configuration, playbooks, modules, roles, variables, handlers, and automation | Complete |
-| 02 | Docker Fundamentals | Images, containers, Dockerfiles, volumes, networking, Compose, registries, and security | Complete |
-| 03 | Kubernetes Fundamentals | Architecture, Pods, Deployments, Services, configuration, storage, networking, and troubleshooting | Complete |
-| 04 | Networking Fundamentals | OSI/TCP-IP, addressing, subnetting, DNS, routing, ports, protocols, firewalls, and troubleshooting | Complete |
-| 05 | Terraform Fundamentals | Providers, resources, variables, state, modules, planning, lifecycle, and remote backends | Complete |
-| 06 | CI/CD Fundamentals | Continuous integration, delivery, deployment, pipeline stages, artifacts, gates, and rollback | Complete |
-| 07 | Git and GitHub | Repositories, commits, branches, merges, remotes, pull requests, collaboration, and recovery | Complete |
-| 08 | GitHub Actions | Workflows, events, jobs, runners, actions, secrets, environments, artifacts, and deployments | Complete |
-| 09 | Observability | Metrics, logs, traces, events, dashboards, alerts, SLI/SLO, incidents, and troubleshooting | Complete |
-| 10 | Python for DevOps | Python foundations, files, APIs, automation, JSON, subprocesses, logging, testing, and scripting | Complete |
-| 11 | Linux Administration | Users, permissions, processes, services, storage, networking, logs, security, and operations | Complete |
-| 12 | Shell Scripting | Variables, arguments, conditions, loops, functions, parsing, error handling, and automation | Complete |
+| 01 | [Ansible Fundamentals](./Ansible-Fundamentals-Study-Package/) | Inventory, configuration, playbooks, modules, roles, variables, handlers, and automation | Complete |
+| 02 | [Docker Fundamentals](./Docker-Fundamentals-Study-Package/) | Images, containers, Dockerfiles, volumes, networking, Compose, registries, and security | Complete |
+| 03 | [Kubernetes Fundamentals](./Kubernetes-Fundamentals-Study-Package/) | Architecture, Pods, Deployments, Services, configuration, storage, networking, and troubleshooting | Complete |
+| 04 | [Networking Fundamentals](./Networking-Fundamentals-Study-Package/) | OSI/TCP-IP, addressing, subnetting, DNS, routing, ports, protocols, firewalls, and troubleshooting | Complete |
+| 05 | [Terraform Fundamentals](./Terraform-Fundamentals-Study-Package/) | Providers, resources, variables, state, modules, planning, lifecycle, and remote backends | Complete |
+| 06 | [CI/CD Fundamentals](./CI-CD-Fundamentals-Study-Package/) | Continuous integration, delivery, deployment, pipeline stages, artifacts, gates, and rollback | Complete |
+| 07 | [Git and GitHub](./Git-and-GitHub-Fundamentals-Study-Package/) | Repositories, commits, branches, merges, remotes, pull requests, collaboration, and recovery | Complete |
+| 08 | [GitHub Actions](./GitHub-Actions-Fundamentals-Study-Package/) | Workflows, events, jobs, runners, actions, secrets, environments, artifacts, and deployments | Complete |
+| 09 | [Observability](./Observability-Fundamentals-Study-Package/) | Metrics, logs, traces, events, dashboards, alerts, SLI/SLO, incidents, and troubleshooting | Complete |
+| 10 | [Python for DevOps](./Python-for-DevOps-Study-Package/) | Python foundations, files, APIs, automation, JSON, subprocesses, logging, testing, and scripting | Complete |
+| 11 | [Linux Administration](./Linux-Administration-Study-Package/) | Users, permissions, processes, services, storage, networking, logs, security, and operations | Complete |
+| 12 | [Shell Scripting](./Shell-Scripting-Study-Package/) | Variables, arguments, conditions, loops, functions, parsing, error handling, and automation | Complete |
 
 ### AWS specialization track
 
 | No. | Study package | Main coverage | Status |
 |---:|---|---|:---:|
-| 13 | AWS Cloud Fundamentals | Global infrastructure, shared responsibility, core services, pricing, support, and architecture basics | Complete |
-| 14 | AWS IAM and Security | Identities, policies, roles, federation, MFA, Organizations, KMS, secrets, logging, and guardrails | Complete |
-| 15 | AWS VPC and Networking | VPCs, subnets, routing, IGW, NAT, endpoints, security groups, NACLs, DNS, and connectivity | Complete |
-| 16 | AWS Compute, Storage and Databases | EC2, Auto Scaling, Lambda, containers, S3, EBS, EFS, RDS, Aurora, and DynamoDB | Complete |
-| 17 | AWS Monitoring and Operations | CloudWatch, CloudTrail, Config, EventBridge, Systems Manager, incidents, changes, and recovery | Complete |
-| 18 | AWS DevOps and CI/CD | CodePipeline, CodeBuild, CodeDeploy, CodeConnections, ECR, CodeArtifact, IaC, gates, and rollback | Complete |
-| 19 | AWS Serverless | Lambda, API Gateway, EventBridge, SQS, SNS, Step Functions, DynamoDB, SAM, and resilience | Complete |
-| 20 | AWS Architecture and High Availability | Multi-AZ design, ELB, Auto Scaling, databases, Route 53, RTO/RPO, backups, and disaster recovery | Complete |
+| 13 | [AWS Cloud Fundamentals](./AWS/AWS-Cloud-Fundamentals-Study-Package/) | Global infrastructure, shared responsibility, core services, pricing, support, and architecture basics | Complete |
+| 14 | [AWS IAM and Security](./AWS/AWS-IAM-and-Security-Study-Package/) | Identities, policies, roles, federation, MFA, Organizations, KMS, secrets, logging, and guardrails | Complete |
+| 15 | [AWS VPC and Networking](./AWS/AWS-VPC-and-Networking-Study-Package/) | VPCs, subnets, routing, IGW, NAT, endpoints, security groups, NACLs, DNS, and connectivity | Complete |
+| 16 | [AWS Compute, Storage and Databases](./AWS/AWS-Compute-Storage-and-Databases-Study-Package/) | EC2, Auto Scaling, Lambda, containers, S3, EBS, EFS, RDS, Aurora, and DynamoDB | Complete |
+| 17 | [AWS Monitoring and Operations](./AWS/AWS-Monitoring-and-Operations-Study-Package/) | CloudWatch, CloudTrail, Config, EventBridge, Systems Manager, incidents, changes, and recovery | Complete |
+| 18 | [AWS DevOps and CI/CD](./AWS/AWS-DevOps-and-CICD-Study-Package/) | CodePipeline, CodeBuild, CodeDeploy, CodeConnections, ECR, CodeArtifact, IaC, gates, and rollback | Complete |
+| 19 | [AWS Serverless](./AWS/AWS-Serverless-Study-Package/) | Lambda, API Gateway, EventBridge, SQS, SNS, Step Functions, DynamoDB, SAM, and resilience | Complete |
+| 20 | [AWS Architecture and High Availability](./AWS/AWS-Architecture-and-High-Availability-Study-Package/) | Multi-AZ design, ELB, Auto Scaling, databases, Route 53, RTO/RPO, backups, and disaster recovery | Complete |
 
 ## Suggested repository structure
 
 ```text
 devops-study-packages/
-├── 01-ansible-fundamentals/
-├── 02-docker-fundamentals/
-├── 03-kubernetes-fundamentals/
-├── 04-networking-fundamentals/
-├── 05-terraform-fundamentals/
-├── 06-cicd-fundamentals/
-├── 07-git-and-github/
-├── 08-github-actions/
-├── 09-observability/
-├── 10-python-for-devops/
-├── 11-linux-administration/
-├── 12-shell-scripting/
-├── aws/
-│   ├── 13-aws-cloud-fundamentals/
-│   ├── 14-aws-iam-and-security/
-│   ├── 15-aws-vpc-and-networking/
-│   ├── 16-aws-compute-storage-databases/
-│   ├── 17-aws-monitoring-and-operations/
-│   ├── 18-aws-devops-and-cicd/
-│   ├── 19-aws-serverless/
-│   └── 20-aws-architecture-and-high-availability/
-├── LICENSE
+├── Ansible-Fundamentals-Study-Package/
+├── CI-CD-Fundamentals-Study-Package/
+├── Docker-Fundamentals-Study-Package/
+├── Git-and-GitHub-Fundamentals-Study-Package/
+├── GitHub-Actions-Fundamentals-Study-Package/
+├── Kubernetes-Fundamentals-Study-Package/
+├── Linux-Administration-Study-Package/
+├── Networking-Fundamentals-Study-Package/
+├── Observability-Fundamentals-Study-Package/
+├── Python-for-DevOps-Study-Package/
+├── Shell-Scripting-Study-Package/
+├── Terraform-Fundamentals-Study-Package/
+├── AWS/
+│   ├── AWS-Architecture-and-High-Availability-Study-Package/
+│   ├── AWS-Cloud-Fundamentals-Study-Package/
+│   ├── AWS-Compute-Storage-and-Databases-Study-Package/
+│   ├── AWS-DevOps-and-CICD-Study-Package/
+│   ├── AWS-IAM-and-Security-Study-Package/
+│   ├── AWS-Monitoring-and-Operations-Study-Package/
+│   ├── AWS-Serverless-Study-Package/
+│   └── AWS-VPC-and-Networking-Study-Package/
 └── README.md
 ```
 
-Numbered directories keep the intended learning order clear. If the current folders already use different names, they can remain unchanged; update the package index or links to match the actual repository names.
+The folder names above match the links in the package index exactly, including capitalization. Keep this file named `README.md` in the repository root so every relative link works correctly on GitHub. Remove duplicate root files such as `README(93).md` and `README(93-1).md`; GitHub displays `README.md` as the repository landing page.
 
 ## Recommended learning path
 
@@ -190,7 +190,7 @@ The original 20-package roadmap is complete. Useful future extensions include:
 - Linux and AWS production troubleshooting scenarios;
 - end-to-end DevOps capstone projects.
 
-New packages should be added only when their complete notes, Roman Urdu notes, posters, quiz, README, and ZIP are ready.
+New packages should be added only when their complete notes, Roman Urdu notes, posters, quiz, and README are ready.
 
 ## Lab safety
 
