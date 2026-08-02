@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question CI/CD fundamentals quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>CI/CD Fundamentals — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 07 · CI/CD Fundamentals</p>
+      <h1>CI/CD Fundamentals MCQ Quiz</h1>
+      <p>Test CI, Continuous Delivery and Deployment, pipelines, jobs, runners, triggers, artifacts, caches, testing, environments, security, deployment strategies, rollback, observability, and troubleshooting. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"What is the main goal of Continuous Integration?","options":["Integrate small changes frequently and validate them automatically","Deploy every untested commit directly to production","Replace version control","Store secrets in source code"],"answer":"Integrate small changes frequently and validate them automatically","explanation":"CI provides fast feedback through automated build, test, and analysis of frequently integrated changes."},{"q":"How does Continuous Delivery differ from Continuous Deployment?","options":["Delivery keeps software deployable with a release decision; Deployment automatically releases passing changes","Delivery has no testing; Deployment has testing","Delivery is only for databases","They are always identical"],"answer":"Delivery keeps software deployable with a release decision; Deployment automatically releases passing changes","explanation":"Continuous Delivery normally retains an explicit production-release decision, while Continuous Deployment automates that final release when gates pass."},{"q":"What is a CI/CD pipeline?","options":["An automated sequence that validates, packages, and delivers software","A network cable","A Git commit message","A production password"],"answer":"An automated sequence that validates, packages, and delivers software","explanation":"A pipeline coordinates jobs and controls from source change through verification and delivery."},{"q":"What is a job in a CI/CD pipeline?","options":["A unit of work executed by a runner or agent","A permanent production environment","A Git tag only","A secret-store entry"],"answer":"A unit of work executed by a runner or agent","explanation":"A job contains steps and runs in an execution environment provided by a runner, agent, or executor."},{"q":"What does a runner or agent provide?","options":["Compute, tools, workspace, and network context for executing a job","Only pull-request comments","Only artifact metadata","A replacement for source control"],"answer":"Compute, tools, workspace, and network context for executing a job","explanation":"The runner is the machine, VM, or container environment in which pipeline commands execute."},{"q":"Which event can trigger a pipeline?","options":["A push, pull request, tag, schedule, manual action, or API event","Only a server reboot","Only a deleted branch","Only a password change"],"answer":"A push, pull request, tag, schedule, manual action, or API event","explanation":"Modern CI/CD systems support multiple event-driven and manual trigger types."},{"q":"Why use Pipeline as Code?","options":["Version, review, and reproduce workflow configuration with the project","Hide workflow changes from review","Eliminate all permissions","Store secrets directly in YAML"],"answer":"Version, review, and reproduce workflow configuration with the project","explanation":"Pipeline files gain history, pull-request review, reusable templates, and auditability, but must be treated as privileged code."},{"q":"What is the key difference between an artifact and a cache?","options":["An artifact is an authoritative output; a cache is a rebuildable speed optimization","A cache is always deployed to production","Artifacts can never be retained","There is no difference"],"answer":"An artifact is an authoritative output; a cache is a rebuildable speed optimization","explanation":"Artifacts include binaries, packages, images, and reports; caches accelerate work such as dependency installation."},{"q":"What does build once, promote the same artifact mean?","options":["Use one immutable build output through test, staging, and production","Rebuild independently in every environment","Deploy from a developer laptop","Use a mutable latest file with no digest"],"answer":"Use one immutable build output through test, staging, and production","explanation":"Promoting the same version and digest prevents environment-specific rebuild differences."},{"q":"Which metadata best ties an artifact to its source?","options":["Commit SHA plus version and digest","Runner hostname only","Developer's screen resolution","Cache directory name"],"answer":"Commit SHA plus version and digest","explanation":"Source commit, version, and cryptographic digest support traceability and immutable identification."},{"q":"Why should fast checks run early in a pipeline?","options":["They provide quick feedback and stop waste before expensive work","They make later tests unnecessary","They allow secrets in logs","They guarantee production success"],"answer":"They provide quick feedback and stop waste before expensive work","explanation":"Formatting, linting, and quick unit tests can eliminate bad changes before longer builds or integration tests."},{"q":"What is a quality gate?","options":["A required condition that must pass before the pipeline progresses","A decorative pipeline label","A cache key","A runner operating system"],"answer":"A required condition that must pass before the pipeline progresses","explanation":"Examples include passing tests, accepted scan results, approvals, signatures, and staging health."},{"q":"Which security control analyzes third-party dependencies for known vulnerabilities?","options":["SCA or dependency scanning","Only unit testing","DNS lookup","Blue-green switching"],"answer":"SCA or dependency scanning","explanation":"Software composition analysis inventories dependencies and compares them with vulnerability and policy data."},{"q":"What is the purpose of an SBOM?","options":["Inventory software components in an artifact or application","Store production passwords","Replace every test","Route user traffic"],"answer":"Inventory software components in an artifact or application","explanation":"A Software Bill of Materials improves component visibility, vulnerability response, and supply-chain evidence."},{"q":"What is the safest approach for cloud credentials in a pipeline?","options":["Use least-privilege short-lived workload identity or OIDC tokens where possible","Commit a long-lived administrator key","Print credentials for debugging","Share one production token with every job"],"answer":"Use least-privilege short-lived workload identity or OIDC tokens where possible","explanation":"Short-lived scoped credentials reduce exposure and avoid storing persistent cloud keys."},{"q":"Why is running untrusted pull-request code on a privileged persistent self-hosted runner dangerous?","options":["The code may steal secrets, alter the runner, or access protected networks","It always runs faster","It prevents logs","It makes artifacts immutable"],"answer":"The code may steal secrets, alter the runner, or access protected networks","explanation":"Persistent privileged runners can retain state and expose credentials or internal systems to malicious code."},{"q":"What should a production approval authorize?","options":["A specific reviewed artifact/version and target","Any future build forever","A mutable latest tag with unknown content","Every repository secret"],"answer":"A specific reviewed artifact/version and target","explanation":"A precise approval preserves the connection between review and the exact deployment input."},{"q":"How does a rolling deployment work?","options":["Gradually replaces application instances","Switches all traffic between two complete environments instantly","Sends only one user's traffic forever","Stops monitoring"],"answer":"Gradually replaces application instances","explanation":"Rolling deployment updates subsets of instances until the fleet runs the new version."},{"q":"What is a blue-green deployment?","options":["Maintain old and new environments and switch traffic after validation","Deploy only database code","Use two source-control branches without deployment","Restart every server simultaneously"],"answer":"Maintain old and new environments and switch traffic after validation","explanation":"Blue-green supports rapid traffic reversal but costs more and still requires data compatibility."},{"q":"What is a canary deployment?","options":["Expose a small traffic percentage to the new version before wider rollout","Deploy to all users at once","Skip health checks","Delete the previous artifact"],"answer":"Expose a small traffic percentage to the new version before wider rollout","explanation":"A canary limits initial blast radius and uses telemetry to decide whether to continue or roll back."},{"q":"What is an advantage of feature flags?","options":["They separate code deployment from feature release","They eliminate the need for tests","They encrypt artifacts","They automatically repair databases"],"answer":"They separate code deployment from feature release","explanation":"Feature flags allow controlled activation after code is deployed, but stale flags must be managed and removed."},{"q":"Why can database changes make rollback difficult?","options":["The old application may not understand the new schema or data transformation","Databases cannot be monitored","Pipelines cannot run SQL","Every migration is automatically reversible"],"answer":"The old application may not understand the new schema or data transformation","explanation":"Backward-compatible expand-and-contract changes reduce coupling between application rollout and schema removal."},{"q":"What should happen immediately after deployment?","options":["Verify health, telemetry, critical journeys, and the running version","Assume success because the command exited zero","Delete all logs","Remove the rollback artifact"],"answer":"Verify health, telemetry, critical journeys, and the running version","explanation":"Deployment completion must be followed by operational validation and an observation window."},{"q":"Which DORA-style metric measures time from a change to production?","options":["Lead time for changes","Deployment frequency","Change failure rate","Cache hit rate"],"answer":"Lead time for changes","explanation":"Lead time measures delivery speed from code change to successful production availability."},{"q":"What is the best first troubleshooting action when a pipeline fails?","options":["Identify the first failing job and step and read its command, exit code, and log context","Add retries everywhere","Disable tests","Deploy manually to production"],"answer":"Identify the first failing job and step and read its command, exit code, and log context","explanation":"The first meaningful failure usually reveals the root cause; later errors may be consequences."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong CI/CD fundamentals. Continue with hands-on container projects.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related CI/CD labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>

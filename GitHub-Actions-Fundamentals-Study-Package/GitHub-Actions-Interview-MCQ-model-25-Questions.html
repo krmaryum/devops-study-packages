@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question GitHub Actions fundamentals quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>GitHub Actions Fundamentals — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 08 · GitHub Actions Fundamentals</p>
+      <h1>GitHub Actions Fundamentals MCQ Quiz</h1>
+      <p>Test workflows, events, jobs, runners, contexts, permissions, OIDC, matrices, artifacts, caches, reusable workflows, environments, security, and troubleshooting. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"Where must GitHub Actions workflow files be stored in a repository?","options":[".github/workflows/",".github/actions/","workflows/ at the repository root",".git/hooks/"],"answer":".github/workflows/","explanation":"GitHub discovers YAML workflow files in the .github/workflows directory."},{"q":"Which workflow key defines the events that start a workflow?","options":["on","jobs","runs-on","steps"],"answer":"on","explanation":"The on key configures triggers such as push, pull_request, workflow_dispatch, and schedule."},{"q":"What does the top-level jobs key contain?","options":["The units of work executed by the workflow","Only repository secrets","Only event filters","Git commit history"],"answer":"The units of work executed by the workflow","explanation":"Each entry under jobs defines a job with its runner, steps, conditions, and other controls."},{"q":"What does runs-on select?","options":["The runner environment for a job","The event that starts the workflow","The repository branch to merge","The artifact retention period"],"answer":"The runner environment for a job","explanation":"runs-on selects a GitHub-hosted image or matching self-hosted runner labels."},{"q":"What is the difference between run and uses in a step?","options":["run executes shell commands; uses invokes an action","run invokes an action; uses creates a branch","Both only define secrets","There is no difference"],"answer":"run executes shell commands; uses invokes an action","explanation":"A run step executes commands through a shell, while uses calls a reusable action."},{"q":"Why is a checkout action commonly used near the start of a job?","options":["To place repository contents in the runner workspace","To approve a production environment","To create GITHUB_TOKEN","To configure the workflow trigger"],"answer":"To place repository contents in the runner workspace","explanation":"A runner does not automatically contain your repository files; checkout retrieves them into the workspace."},{"q":"What does needs: test mean on another job?","options":["The job depends on the test job","The job must run on a runner named test","The job may ignore test failures","The job creates a secret named test"],"answer":"The job depends on the test job","explanation":"needs defines job dependencies and makes the required job's result and outputs available."},{"q":"What is the purpose of a matrix strategy?","options":["Generate job variations such as multiple OS and runtime versions","Encrypt repository secrets","Store large build artifacts","Replace branch protection"],"answer":"Generate job variations such as multiple OS and runtime versions","explanation":"A matrix expands a job across combinations and supports include, exclude, fail-fast, and max-parallel controls."},{"q":"Which key conditionally runs a job or step?","options":["if","when","case","condition"],"answer":"if","explanation":"The if key evaluates an expression to decide whether a job or step should run."},{"q":"What problem does concurrency help solve?","options":["Overlapping runs that should be grouped, cancelled, or serialized","Missing repository history","YAML indentation errors","Secret encryption at rest"],"answer":"Overlapping runs that should be grouped, cancelled, or serialized","explanation":"Concurrency groups are useful for cancelling superseded CI runs or preventing simultaneous deployments."},{"q":"What is the main difference between an artifact and a cache?","options":["An artifact is a result/evidence; a cache is rebuildable data used for speed","A cache is the authoritative production package","Artifacts can never move between jobs","There is no practical difference"],"answer":"An artifact is a result/evidence; a cache is rebuildable data used for speed","explanation":"Artifacts preserve outputs and evidence, while caches optimize repeated work such as dependency downloads."},{"q":"How should a step set an output value?","options":["Append name=value to the file path in GITHUB_OUTPUT","Print the value to any log line","Write it into .git/config","Add it to the on key"],"answer":"Append name=value to the file path in GITHUB_OUTPUT","explanation":"Writing to the GITHUB_OUTPUT environment file creates step outputs that jobs may expose downstream."},{"q":"Which context contains information about the triggering event and repository?","options":["github","runner","matrix","secrets"],"answer":"github","explanation":"The github context includes event payload, repository, ref, workflow, actor, and related metadata."},{"q":"When should a configuration variable be used instead of a secret?","options":["When the value is non-sensitive configuration","When the value is a cloud administrator key","When the value must never appear in logs","When the value is a private signing key"],"answer":"When the value is non-sensitive configuration","explanation":"Use vars or env for non-sensitive settings and secrets for sensitive values."},{"q":"What is GITHUB_TOKEN?","options":["A repository-limited token created for each job and expired afterward","A permanent personal access token committed to the repository","A cloud provider root key","A runner registration password shared forever"],"answer":"A repository-limited token created for each job and expired afterward","explanation":"GitHub creates a unique job token whose access is controlled through workflow permissions."},{"q":"What is the safest permissions practice for GITHUB_TOKEN?","options":["Declare the minimum scopes required by each workflow or job","Grant write-all to every workflow","Depend on actions to reduce permissions automatically","Store the token in an artifact"],"answer":"Declare the minimum scopes required by each workflow or job","explanation":"Explicit least privilege limits damage if workflow code or a dependency is compromised."},{"q":"Which permission is required for a workflow to request a GitHub OIDC token?","options":["id-token: write","contents: write","actions: read","packages: write"],"answer":"id-token: write","explanation":"id-token: write allows requesting an OIDC token; the external provider's trust policy controls cloud authorization."},{"q":"What can a protected GitHub environment add to a deployment?","options":["Required reviewers, scoped secrets, and deployment rules","Automatic administrator access to every repository","A replacement for all testing","Unlimited runner capacity"],"answer":"Required reviewers, scoped secrets, and deployment rules","explanation":"Environments can protect deployment targets and expose secrets only when their rules are satisfied."},{"q":"Who maintains the operating system and tools on a self-hosted runner?","options":["The organization operating the runner","GitHub in every case","The pull-request author","The artifact uploader"],"answer":"The organization operating the runner","explanation":"Self-hosted runners require the owner to manage patching, tooling, isolation, networking, scaling, and cleanup."},{"q":"Why is untrusted fork code dangerous on a privileged persistent self-hosted runner?","options":["It may steal credentials, alter persistent state, or reach protected networks","It cannot produce logs","It always consumes all artifacts","It disables Git branches"],"answer":"It may steal credentials, alter persistent state, or reach protected networks","explanation":"Untrusted code can attack runner state and any credentials or network resources available to that runner."},{"q":"What is the strongest way to pin a third-party action?","options":["Use a reviewed full-length commit SHA","Use @main","Use an unverified mutable tag","Copy its name into a comment"],"answer":"Use a reviewed full-length commit SHA","explanation":"A full commit SHA is immutable and prevents a tag or branch reference from silently moving."},{"q":"Which trigger makes a workflow callable by another workflow?","options":["workflow_call","workflow_dispatch","workflow_run","repository_dispatch"],"answer":"workflow_call","explanation":"A reusable workflow declares workflow_call and may define inputs, secrets, and outputs for callers."},{"q":"Which trigger provides a Run workflow button for a manual start?","options":["workflow_dispatch","push","schedule","release"],"answer":"workflow_dispatch","explanation":"workflow_dispatch supports manual execution and can define typed inputs."},{"q":"Why must pull_request_target be handled carefully?","options":["It can run with base-repository privileges, so untrusted PR code must not be executed in that context","It never has access to event data","It only works on self-hosted runners","It cannot use conditions"],"answer":"It can run with base-repository privileges, so untrusted PR code must not be executed in that context","explanation":"Separate untrusted validation from privileged operations to prevent secret theft or repository compromise."},{"q":"What is the best first step when a workflow fails?","options":["Find the first failing job and step, then inspect its command, exit code, and nearby logs","Add retries to every step","Grant write-all permissions","Deploy the untested change manually"],"answer":"Find the first failing job and step, then inspect its command, exit code, and nearby logs","explanation":"The first meaningful failure usually identifies the root cause; later failures may only be consequences."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong GitHub Actions fundamentals. Continue with hands-on container projects.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related GitHub Actions labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>
