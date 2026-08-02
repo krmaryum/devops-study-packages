@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question AWS DevOps and CI/CD quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>AWS DevOps and CI/CD — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 18 · AWS DevOps and CI/CD</p>
+      <h1>AWS DevOps and CI/CD MCQ Quiz</h1>
+      <p>Test CodePipeline, CodeConnections, CodeBuild, CodeArtifact, ECR, CodeDeploy, CloudFormation/CDK, delivery strategies, security, observability, and rollback. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"What is continuous integration (CI)?","options":["Frequently merging small changes and automatically building and testing them","Manually copying files to production once a year","Keeping every developer on a separate permanent branch","Automatically approving every production change"],"answer":"Frequently merging small changes and automatically building and testing them","explanation":"CI provides fast feedback by integrating small changes and running repeatable validation automatically."},{"q":"How does continuous delivery differ from continuous deployment?","options":["Delivery keeps changes releasable but may require approval; deployment automatically releases passing changes","Delivery has no tests; deployment has tests","Delivery is only for containers","There is no difference"],"answer":"Delivery keeps changes releasable but may require approval; deployment automatically releases passing changes","explanation":"Both automate the path to a releasable state, but continuous deployment removes the manual production release decision."},{"q":"Which AWS service primarily orchestrates stages and actions in a release workflow?","options":["AWS CodePipeline","AWS CodeBuild","AWS CodeArtifact","Amazon CloudWatch Logs"],"answer":"AWS CodePipeline","explanation":"CodePipeline coordinates source, build, test, approval, invoke, and deploy actions."},{"q":"What is the relationship between CodePipeline stages and actions?","options":["A stage contains one or more actions","An action contains multiple AWS accounts","A pipeline artifact contains every stage definition","A stage is a CodeBuild container image"],"answer":"A stage contains one or more actions","explanation":"The pipeline is organized into stages, and each stage performs one or more configured actions."},{"q":"Where are CodePipeline input and output artifacts normally stored?","options":["An Amazon S3 artifact store","Only in CloudWatch Logs","In an IAM policy","Inside the GitHub App installation"],"answer":"An Amazon S3 artifact store","explanation":"CodePipeline transfers action artifacts through an S3 artifact store; this is distinct from an S3 source location."},{"q":"What is the purpose of AWS CodeConnections?","options":["Connect supported AWS services to third-party source repositories","Store Docker images","Run EC2 lifecycle hooks","Create CloudWatch metrics"],"answer":"Connect supported AWS services to third-party source repositories","explanation":"CodeConnections authorizes integrations with providers such as GitHub, GitLab, and Bitbucket."},{"q":"A connection created through CLI or CloudFormation is initially PENDING. What is required?","options":["Complete the provider authorization so it becomes AVAILABLE","Create an AMI","Disable repository security","Put an access key in the buildspec"],"answer":"Complete the provider authorization so it becomes AVAILABLE","explanation":"The external-provider authorization must be completed before the connection can be used."},{"q":"Which service creates an isolated environment, follows a buildspec, and uploads build output?","options":["AWS CodeBuild","AWS CodeDeploy","AWS CloudTrail","AWS Config"],"answer":"AWS CodeBuild","explanation":"A CodeBuild project defines the source, build environment, commands, role, logs, cache, and artifacts."},{"q":"What format is a CodeBuild buildspec normally written in?","options":["YAML","Compiled Java bytecode","A PNG diagram","An IAM access key"],"answer":"YAML","explanation":"A buildspec is a YAML collection of build commands and related settings."},{"q":"Which buildspec phase usually compiles code, runs tests, or builds an image?","options":["build","install only","source","approval"],"answer":"build","explanation":"The build phase contains the primary compilation, testing, scanning, or packaging commands."},{"q":"Why should a CodeBuild dependency cache not be treated as the authoritative release artifact?","options":["A cache is an optimization and may be stale or evicted","Caches are always publicly writable","CodeBuild cannot use caches","A cache automatically replaces source control"],"answer":"A cache is an optimization and may be stale or evicted","explanation":"Release correctness should rely on immutable, versioned outputs, not the presence or state of a cache."},{"q":"Which AWS service is designed to store private npm, Maven, Python, and other supported packages?","options":["AWS CodeArtifact","Amazon ECR","AWS CodeDeploy","Amazon EventBridge"],"answer":"AWS CodeArtifact","explanation":"CodeArtifact is a managed package repository and supports upstream repositories and external public connections."},{"q":"Which identifier best proves the exact immutable container image being promoted?","options":["The image digest","The mutable latest tag","The repository display name","The ECS cluster name"],"answer":"The image digest","explanation":"A digest identifies exact image content; a tag can be moved to different content."},{"q":"Which CodeDeploy compute platforms use blue/green deployment rather than in-place deployment?","options":["AWS Lambda and Amazon ECS","Only on-premises servers","Amazon S3 and DynamoDB","IAM and KMS"],"answer":"AWS Lambda and Amazon ECS","explanation":"Lambda and ECS CodeDeploy releases shift traffic between versions or task sets using blue/green behavior."},{"q":"What does a CodeDeploy deployment group define?","options":["Targets, deployment configuration, service role, alarms, and rollback settings","A Git commit history only","A CodeArtifact package namespace only","A CloudWatch log message"],"answer":"Targets, deployment configuration, service role, alarms, and rollback settings","explanation":"The deployment group controls where and how a revision is deployed and monitored."},{"q":"What is the purpose of an AppSpec file in CodeDeploy?","options":["Map deployment content and lifecycle hooks","Define GitHub branch protection","Store permanent AWS credentials","Create an S3 lifecycle policy"],"answer":"Map deployment content and lifecycle hooks","explanation":"AppSpec tells CodeDeploy what to install and which lifecycle hook scripts or functions to run."},{"q":"Which deployment strategy creates a replacement environment before traffic is switched?","options":["Blue/green","All-at-once in-place","Dependency caching","Source polling"],"answer":"Blue/green","explanation":"Blue/green maintains original and replacement environments, enabling verification before traffic changes."},{"q":"What is the primary safety benefit of a canary deployment?","options":["It limits initial exposure to a small percentage of traffic","It removes the need for monitoring","It guarantees database rollback","It makes every deployment free"],"answer":"It limits initial exposure to a small percentage of traffic","explanation":"Canary delivery contains blast radius while objective health signals are evaluated."},{"q":"What does build once, promote many mean?","options":["Use the same immutable artifact in every environment","Recompile separately in each account","Use only the latest image tag","Skip staging to save time"],"answer":"Use the same immutable artifact in every environment","explanation":"Promoting one version or digest proves production receives the artifact that passed earlier tests."},{"q":"What should a pipeline do before executing a risky CloudFormation stack update?","options":["Create and review a change set for replacements and deletions","Disable rollback","Delete the previous template","Put secrets in stack outputs"],"answer":"Create and review a change set for replacements and deletions","explanation":"A change set makes planned infrastructure actions visible before execution."},{"q":"What does cdk synth produce for each AWS CDK stack?","options":["A CloudFormation template and deployment assets in a cloud assembly","A permanent IAM user","A CodeDeploy agent","A Route 53 public zone"],"answer":"A CloudFormation template and deployment assets in a cloud assembly","explanation":"CDK code is synthesized, then CloudFormation performs the infrastructure deployment."},{"q":"How should GitHub Actions obtain AWS credentials for production deployment?","options":["Use OIDC federation for short-lived credentials with restricted trust conditions","Commit long-lived access keys to the repository","Print credentials into the workflow log","Share one root access key across projects"],"answer":"Use OIDC federation for short-lived credentials with restricted trust conditions","explanation":"OIDC avoids stored AWS keys and lets the role trust policy limit the repository, ref, audience, and environment."},{"q":"Why separate the pipeline role, build role, deployment role, and runtime role?","options":["To isolate privileges and reduce blast radius","To make every role an administrator","Because IAM permits only one action per role","To avoid all audit logging"],"answer":"To isolate privileges and reduce blast radius","explanation":"Each component should receive only the permissions required for its own responsibility."},{"q":"Which database-release approach is safest for rolling or canary deployments?","options":["Expand the schema compatibly, migrate, then contract after verification","Drop the old column before deploying compatible code","Make an irreversible change without backup","Require all instances to stop simultaneously"],"answer":"Expand the schema compatibly, migrate, then contract after verification","explanation":"Expand-and-contract keeps old and new application versions compatible during progressive delivery."},{"q":"What should determine an automatic rollback after a production deployment?","options":["Objective alarms and failed health or user-journey checks","A developer's guess with no telemetry","The age of the S3 bucket","Whether the pipeline used a blue color"],"answer":"Objective alarms and failed health or user-journey checks","explanation":"Rollback decisions need reliable technical and business signals, a known previous artifact, and a tested recovery process."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong AWS DevOps and CI/CD fundamentals. Continue with hands-on AWS CI/CD labs.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related AWS CI/CD labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>
