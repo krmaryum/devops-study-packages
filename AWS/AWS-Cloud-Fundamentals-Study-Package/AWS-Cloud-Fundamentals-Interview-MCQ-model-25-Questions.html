@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question AWS cloud quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>AWS Cloud Fundamentals — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 13 · AWS Cloud Fundamentals</p>
+      <h1>AWS Cloud Fundamentals MCQ Quiz</h1>
+      <p>Test AWS infrastructure, IAM, VPC networking, compute, storage, databases, serverless integration, observability, security, resilience, and cost management. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"Which cloud characteristic adds and removes capacity as demand changes?","options":["Elasticity","Data residency","Encryption","Virtual private networking"],"answer":"Elasticity","explanation":"Elasticity matches provisioned capacity to changing demand; scalability is the broader ability to handle growth."},{"q":"Which statement correctly distinguishes an AWS Region from an Availability Zone?","options":["A Region is a geographic area containing multiple isolated AZs","An AZ contains multiple Regions","A Region is one data centre","An edge location is the same as a Region"],"answer":"A Region is a geographic area containing multiple isolated AZs","explanation":"Regions are geographic areas and normally contain multiple AZs designed for isolation and low-latency connectivity."},{"q":"What is the scope of a subnet in Amazon VPC?","options":["One Availability Zone","Every Region","All AWS accounts","Multiple Regions automatically"],"answer":"One Availability Zone","explanation":"A VPC spans a Region, but each subnet is created in exactly one AZ."},{"q":"Under the shared responsibility model, who normally patches the guest OS of an Amazon EC2 instance?","options":["The customer","AWS Support","The hardware vendor only","Amazon Route 53"],"answer":"The customer","explanation":"AWS secures the cloud infrastructure; the customer manages the EC2 guest OS, software, data, and configuration."},{"q":"What is the recommended everyday use of the AWS account root user?","options":["Do not use it for daily work; protect it with MFA and use only when required","Use it for all CLI automation","Share it among administrators","Create root access keys for applications"],"answer":"Do not use it for daily work; protect it with MFA and use only when required","explanation":"Root has unrestricted power. AWS recommends MFA, no root access keys, and use only for root-only tasks."},{"q":"What should an EC2 workload normally use to call AWS APIs?","options":["An IAM role with temporary credentials","Access keys embedded in source code","The account root credentials","A public S3 bucket"],"answer":"An IAM role with temporary credentials","explanation":"An instance role supplies automatically rotated temporary credentials and avoids distributing long-term keys."},{"q":"How does an explicit Deny affect an IAM authorisation decision?","options":["It overrides an Allow","It is ignored when any Allow exists","It grants temporary access","It applies only to the root user"],"answer":"It overrides an Allow","explanation":"An applicable explicit Deny wins over applicable Allows in AWS policy evaluation."},{"q":"What does a subnet route table determine?","options":["The target used for traffic matching a destination","The IAM password policy","The EC2 instance type","The S3 object lifecycle"],"answer":"The target used for traffic matching a destination","explanation":"Routes pair destination CIDRs or prefix lists with targets; the most specific matching route is selected."},{"q":"Which combination is generally needed for direct inbound IPv4 internet access to an EC2 instance in a public subnet?","options":["A route to an internet gateway, a public IPv4 address, and permitting security rules","Only a NAT gateway","Only an S3 gateway endpoint","Only a private IPv4 address"],"answer":"A route to an internet gateway, a public IPv4 address, and permitting security rules","explanation":"A public route alone is insufficient: the instance also needs a public address and network/application controls that allow the traffic."},{"q":"Which statement about security groups is correct?","options":["They are stateful allow-only controls attached to network interfaces","They are stateless subnet controls with deny rules","They replace IAM policies","They operate only at edge locations"],"answer":"They are stateful allow-only controls attached to network interfaces","explanation":"Return traffic for an allowed connection is automatically tracked by the stateful security group."},{"q":"Which statement about network ACLs is correct?","options":["They are stateless subnet-level filters with ordered allow and deny rules","They are stateful identity policies","They can only allow traffic","They attach directly to IAM roles"],"answer":"They are stateless subnet-level filters with ordered allow and deny rules","explanation":"Because NACLs are stateless, inbound and outbound directions must both be considered."},{"q":"Why is a NAT gateway commonly placed in a public subnet?","options":["To let private-subnet IPv4 workloads initiate internet connections without accepting unsolicited inbound connections","To publish S3 buckets","To replace an Application Load Balancer","To issue IAM credentials"],"answer":"To let private-subnet IPv4 workloads initiate internet connections without accepting unsolicited inbound connections","explanation":"Private-subnet routes point to the NAT gateway, whose public subnet has a route to the internet gateway."},{"q":"What is an Amazon Machine Image (AMI)?","options":["A template used to launch EC2 instances","A DNS record","An IAM permission boundary","A CloudWatch alarm"],"answer":"A template used to launch EC2 instances","explanation":"An AMI contains the information needed to boot an EC2 instance, including an OS and block-device mapping."},{"q":"Which AWS service provides persistent block storage commonly attached to EC2?","options":["Amazon EBS","Amazon SQS","Amazon Route 53","AWS CloudTrail"],"answer":"Amazon EBS","explanation":"EBS volumes provide block-device storage; they are created in an AZ and can be backed up with snapshots."},{"q":"Which description best fits Amazon S3?","options":["Regional object storage using buckets and object keys","A shared POSIX block device","A managed DNS resolver only","A virtual server hypervisor"],"answer":"Regional object storage using buckets and object keys","explanation":"S3 stores objects rather than mounting them as traditional block volumes; versioning and Block Public Access are important controls."},{"q":"Which service is designed as a managed shared NFS file system for Linux workloads?","options":["Amazon EFS","Amazon EBS","Amazon DynamoDB","Amazon SNS"],"answer":"Amazon EFS","explanation":"Multiple supported clients can mount EFS concurrently, making it useful for shared filesystem workloads."},{"q":"What is the primary purpose of an Amazon RDS Multi-AZ deployment?","options":["High availability and failover","Horizontal read scaling only","Static website hosting","Identity federation"],"answer":"High availability and failover","explanation":"Multi-AZ maintains a standby for availability. Read replicas are the usual feature for scaling read traffic."},{"q":"Which pairing distributes HTTP requests and adjusts EC2 fleet capacity?","options":["Application Load Balancer and Auto Scaling group","CloudTrail and AWS Config","EBS and EFS","KMS and Secrets Manager"],"answer":"Application Load Balancer and Auto Scaling group","explanation":"The ALB routes to healthy targets while the Auto Scaling group maintains or changes instance capacity."},{"q":"Which service provides authoritative DNS and routing policies in AWS?","options":["Amazon Route 53","Amazon CloudWatch","Amazon SQS","AWS IAM"],"answer":"Amazon Route 53","explanation":"Route 53 hosts DNS zones and supports policies such as weighted, latency, failover, and geolocation routing."},{"q":"Which AWS service runs event-driven code without requiring the customer to manage servers?","options":["AWS Lambda","Amazon EBS","AWS Direct Connect","Amazon Route 53"],"answer":"AWS Lambda","explanation":"Lambda is serverless compute; the customer manages code and configuration while AWS manages the runtime infrastructure."},{"q":"Which service is best suited to decouple a producer and consumer using a durable queue?","options":["Amazon SQS","Amazon SNS only","AWS KMS","Amazon ECR"],"answer":"Amazon SQS","explanation":"SQS buffers messages so producers and consumers can operate independently and absorb traffic spikes."},{"q":"Which mapping of observability and governance services is correct?","options":["CloudWatch: metrics/logs; CloudTrail: API activity; Config: resource configuration","CloudWatch: DNS; CloudTrail: block storage; Config: containers","CloudWatch: IAM users; CloudTrail: CDN; Config: SQL","All three are load balancers"],"answer":"CloudWatch: metrics/logs; CloudTrail: API activity; Config: resource configuration","explanation":"The services complement each other: operational telemetry, audit events, and configuration/compliance history."},{"q":"Which list contains all six AWS Well-Architected pillars?","options":["Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability","Compute, Storage, Database, Network, DNS, Billing","Availability, Encryption, Automation, Containers, Queues, Caching","Identity, Region, Subnet, Routing, Logging, Backup"],"answer":"Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability","explanation":"AWS added Sustainability as the sixth pillar alongside the original five architecture perspectives."},{"q":"Which action is the best first cost guardrail for a learner account?","options":["Create AWS Budgets alerts and monitor usage before launching resources","Assume Free Tier guarantees a zero bill","Run every service in every Region","Use the largest instance to avoid scaling"],"answer":"Create AWS Budgets alerts and monitor usage before launching resources","explanation":"Budgets and billing visibility reduce surprise; Free Tier eligibility and limits vary and do not guarantee no charges."},{"q":"An application behind an ALB is unreachable. What is the strongest troubleshooting approach?","options":["Verify account and Region, DNS, routes, security controls, target health, listening port, and logs in layers","Immediately make every security group allow all traffic","Create root access keys","Replace the VPC without reading the error"],"answer":"Verify account and Region, DNS, routes, security controls, target health, listening port, and logs in layers","explanation":"Layered troubleshooting narrows the failure safely and preserves evidence instead of introducing broad insecure changes."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong AWS cloud fundamentals. Continue with hands-on AWS architecture labs.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related AWS cloud labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>

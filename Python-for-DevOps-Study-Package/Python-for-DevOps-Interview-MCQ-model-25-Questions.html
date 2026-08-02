@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question Python for DevOps quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>Python for DevOps — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 10 · Python for DevOps</p>
+      <h1>Python for DevOps MCQ Quiz</h1>
+      <p>Test Python environments, data types, files, configuration, CLI design, subprocess safety, APIs, retries, cloud SDKs, idempotency, logging, testing, and troubleshooting. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"When is Python usually a better choice than a short Bash script?","options":["When automation needs structured data, APIs, validation, tests, and maintainability","When only one fixed command must be typed once","When no interpreter is available","When all errors should be ignored"],"answer":"When automation needs structured data, APIs, validation, tests, and maintainability","explanation":"Python becomes valuable as control flow, data processing, portability, testing, and long-term maintenance grow."},{"q":"What is the purpose of python3 -m venv .venv?","options":["Create an isolated Python environment for the project","Compile Python into a Linux kernel module","Upload the project to PyPI","Create an AWS role"],"answer":"Create an isolated Python environment for the project","explanation":"A virtual environment isolates the project's interpreter context and installed packages from other projects and the OS."},{"q":"Why use python -m pip instead of an arbitrary pip command?","options":["It runs pip associated with the selected Python interpreter","It automatically tests every package","It removes the need for a virtual environment","It installs only standard-library modules"],"answer":"It runs pip associated with the selected Python interpreter","explanation":"This reduces confusion when multiple Python installations or virtual environments exist."},{"q":"What does if __name__ == '__main__' accomplish?","options":["Runs entry-point code only when the file is executed directly","Encrypts the source file","Creates a virtual environment","Catches all exceptions"],"answer":"Runs entry-point code only when the file is executed directly","explanation":"The guard prevents entry-point code from running automatically when the module is imported for reuse or testing."},{"q":"What exit code normally indicates success on Linux and in CI systems?","options":["0","1","2","255"],"answer":"0","explanation":"By convention, zero is success and non-zero values identify failure or another defined outcome."},{"q":"Which Python type naturally represents a JSON object after parsing?","options":["dict","set","bytes only","tuple only"],"answer":"dict","explanation":"JSON objects map naturally to Python dictionaries, while JSON arrays become lists."},{"q":"Why is a with statement useful when opening a file?","options":["It ensures the file is closed even when an error occurs","It automatically encrypts the file","It prevents all permission errors","It uploads the file to cloud storage"],"answer":"It ensures the file is closed even when an error occurs","explanation":"Context managers provide deterministic cleanup for files and other managed resources."},{"q":"Which module provides object-oriented, cross-platform filesystem paths?","options":["pathlib","argparse","logging","unittest"],"answer":"pathlib","explanation":"pathlib.Path provides readable path construction, inspection, iteration, and file I/O operations."},{"q":"What is the safest normal way to run systemctl from Python?","options":["subprocess.run(['systemctl', 'is-active', service], timeout=10)","os.system('systemctl is-active ' + user_input)","subprocess.run(command, shell=True) with raw input","eval(user_command)"],"answer":"subprocess.run(['systemctl', 'is-active', service], timeout=10)","explanation":"An argument list avoids shell interpretation, while a timeout bounds the wait."},{"q":"What does check=True do in subprocess.run()?","options":["Raises CalledProcessError when the command exits non-zero","Checks Python syntax before execution","Retries the command forever","Runs the command as root"],"answer":"Raises CalledProcessError when the command exits non-zero","explanation":"check=True converts a non-zero child exit status into an exception that the program may handle."},{"q":"Why should shell=True be avoided with untrusted input?","options":["Shell metacharacters may cause command injection","It prevents output capture","It always disables timeouts","It cannot run commands on Linux"],"answer":"Shell metacharacters may cause command injection","explanation":"A shell interprets special characters; untrusted strings can alter the intended command."},{"q":"What does argparse primarily provide?","options":["Command-line argument parsing, help, types, defaults, and validation support","HTTP request retries","Cloud credential storage","Filesystem encryption"],"answer":"Command-line argument parsing, help, types, defaults, and validation support","explanation":"argparse is the standard-library foundation for reliable command-line interfaces."},{"q":"Which YAML loader is appropriate for ordinary or untrusted configuration?","options":["yaml.safe_load()","eval()","exec()","pickle.loads() on any input"],"answer":"yaml.safe_load()","explanation":"safe_load avoids constructing arbitrary Python objects from YAML input."},{"q":"What should happen immediately after parsing configuration data?","options":["Validate required keys, types, ranges, and allowed values","Trust every field automatically","Print every secret","Execute string values as Python"],"answer":"Validate required keys, types, ranges, and allowed values","explanation":"Successful parsing proves syntax, not that the data is complete, safe, or semantically valid."},{"q":"What is a critical rule for production HTTP requests?","options":["Configure explicit connection and read timeouts","Wait forever by default","Disable TLS verification","Log authorization headers"],"answer":"Configure explicit connection and read timeouts","explanation":"Without timeouts, a network call may hang automation indefinitely."},{"q":"What does response.raise_for_status() do in Requests?","options":["Raises an HTTPError for unsuccessful HTTP status codes","Parses JSON automatically","Retries every request","Redacts secrets from logs"],"answer":"Raises an HTTPError for unsuccessful HTTP status codes","explanation":"It turns 4xx and 5xx responses into explicit failures that can be handled."},{"q":"Which retry strategy is safest?","options":["Retry documented transient failures with bounded attempts, backoff, and jitter","Retry every error forever","Retry authentication failures with no delay","Blindly retry every POST request"],"answer":"Retry documented transient failures with bounded attempts, backoff, and jitter","explanation":"Bounded selective retries improve resilience without creating retry storms or duplicating side effects."},{"q":"What does idempotent automation mean?","options":["Repeated runs converge on the same desired state without unnecessary duplicate changes","The script never checks current state","Every error is ignored","The script can run only once"],"answer":"Repeated runs converge on the same desired state without unnecessary duplicate changes","explanation":"Idempotent logic reads current state, compares it with desired state, changes only what is needed, and verifies."},{"q":"Why is a cloud SDK usually preferable to parsing CLI output?","options":["It returns structured data and handles service authentication, pagination, and errors","It always grants administrator access","It removes the need for error handling","It can never be throttled"],"answer":"It returns structured data and handles service authentication, pagination, and errors","explanation":"SDKs provide stable service models and structured responses, while human-oriented CLI text may change."},{"q":"What is the safest AWS credential approach for code running on EC2?","options":["Use an IAM role with least-privilege temporary credentials","Hard-code an access key in the script","Commit credentials to a private repository","Pass the secret key in every command argument"],"answer":"Use an IAM role with least-privilege temporary credentials","explanation":"Instance roles provide automatically managed temporary credentials and avoid embedded long-lived keys."},{"q":"Why must a cloud listing script handle pagination?","options":["One API response may contain only part of the complete result","Pagination encrypts credentials","Every API returns exactly one item","It prevents all throttling"],"answer":"One API response may contain only part of the complete result","explanation":"Many APIs limit response size and provide tokens or paginators for subsequent pages."},{"q":"Why use logging instead of only print() in production automation?","options":["Logging supports severity, formatting, handlers, context, and operational control","Logging automatically fixes failures","print cannot output strings","Logging stores secrets securely"],"answer":"Logging supports severity, formatting, handlers, context, and operational control","explanation":"The logging framework provides configurable, machine-operable event records for production tools."},{"q":"Which test should cover pure validation and transformation logic?","options":["A fast unit test","A destructive production test","A manual test only","A cloud billing report"],"answer":"A fast unit test","explanation":"Pure functions are ideal for deterministic unit tests without external systems."},{"q":"What should dry-run mode do?","options":["Show the planned changes without applying them","Skip all validation","Hide the target resources","Grant extra permissions"],"answer":"Show the planned changes without applying them","explanation":"Dry-run lets operators verify targets and effects before mutation."},{"q":"What is the best first troubleshooting check when the wrong package appears to be imported?","options":["Inspect sys.executable and use python -m pip show PACKAGE","Delete every Python installation","Run the script as root","Disable the virtual environment permanently"],"answer":"Inspect sys.executable and use python -m pip show PACKAGE","explanation":"Confirming the active interpreter and package location quickly reveals environment mismatches."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong Python for DevOps fundamentals. Continue with hands-on container projects.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related Python automation labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>

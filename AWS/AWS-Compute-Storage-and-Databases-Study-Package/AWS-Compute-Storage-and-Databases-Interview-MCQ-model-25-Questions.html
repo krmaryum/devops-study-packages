@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question AWS compute, storage and databases quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>AWS Compute, Storage and Databases — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 16 · AWS Compute, Storage and Databases</p>
+      <h1>AWS Compute, Storage and Databases MCQ Quiz</h1>
+      <p>Test EC2, Auto Scaling, Lambda, containers, S3, EBS, EFS, backup, RDS, Aurora, DynamoDB, caching, availability, consistency, security, and cost. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+    <form id="quizForm"></form>
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+    <footer><p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p></footer>
+  </main>
+  <script>
+    const quizData = [{"q":"What does an EC2 instance type determine?","options":["The balance of compute, memory, networking, storage characteristics, and accelerators","The IAM user's password","The S3 bucket name","The database schema"],"answer":"The balance of compute, memory, networking, storage characteristics, and accelerators","explanation":"The AMI supplies the starting software image, while the instance type supplies hardware characteristics."},{"q":"What is an Amazon Machine Image (AMI)?","options":["A template used to launch EC2 instances with an OS and configured software","A relational database index","An S3 storage class","A network route"],"answer":"A template used to launch EC2 instances with an OS and configured software","explanation":"An AMI also includes permissions and block-device mapping information used at launch."},{"q":"What happens to instance-store data when its EC2 instance stops or terminates?","options":["It is lost","It automatically moves to S3","It becomes an EBS snapshot","It is replicated to another AZ"],"answer":"It is lost","explanation":"Instance store is temporary host-attached storage and should contain only disposable or independently replicated data."},{"q":"Which design provides resilient horizontal EC2 capacity?","options":["An Auto Scaling group across AZs behind a load balancer","One manually configured large instance","One instance-store volume","A public IP without health checks"],"answer":"An Auto Scaling group across AZs behind a load balancer","explanation":"Replaceable instances, multi-AZ placement, health checks, and automated capacity management remove a single-instance dependency."},{"q":"Which EC2 purchasing option can be interrupted by AWS capacity requirements?","options":["Spot Instances","On-Demand Instances","Dedicated Hosts only","Capacity Reservations"],"answer":"Spot Instances","explanation":"Spot is suited to interruption-tolerant workloads with diversification, checkpointing, and graceful termination."},{"q":"What should an EC2 application use for AWS API credentials?","options":["An IAM instance role with temporary credentials","Access keys embedded in the AMI","Root access keys in user data","A shared developer password"],"answer":"An IAM instance role with temporary credentials","explanation":"The role avoids distributing long-term credentials and supports automatic credential rotation."},{"q":"Which workload is a strong fit for AWS Lambda?","options":["Short event-driven processing with variable demand","A continuously running custom kernel appliance","A database requiring raw block devices","A workload requiring indefinite execution"],"answer":"Short event-driven processing with variable demand","explanation":"Lambda abstracts servers and scales event-driven function executions within service limits."},{"q":"Why should Lambda handlers be idempotent?","options":["An event may be delivered or processed more than once","Lambda never retries","Every function uses one permanent server","Idempotency increases memory"],"answer":"An event may be delivered or processed more than once","explanation":"Idempotent processing prevents duplicate events or retries from producing duplicate side effects."},{"q":"Which statement correctly compares ECS, EKS, and Fargate?","options":["ECS is AWS-native orchestration, EKS manages Kubernetes control planes, and Fargate supplies serverless container compute","All three are object-storage classes","EKS is a relational database","Fargate stores container images"],"answer":"ECS is AWS-native orchestration, EKS manages Kubernetes control planes, and Fargate supplies serverless container compute","explanation":"Amazon ECR, not Fargate, stores container images."},{"q":"Which storage mapping is correct?","options":["S3: object; EBS: block; EFS: shared file","S3: block; EBS: DNS; EFS: object","S3: database; EBS: queue; EFS: CDN","All three are temporary instance storage"],"answer":"S3: object; EBS: block; EFS: shared file","explanation":"Each service exposes different access semantics and is selected from application requirements."},{"q":"What consistency does S3 provide for object PUT and DELETE operations?","options":["Strong read-after-write consistency","No consistency","Only weekly consistency","Consistency only for public objects"],"answer":"Strong read-after-write consistency","explanation":"Successful writes, overwrites, and deletes are reflected by subsequent supported reads without an eventual-consistency delay."},{"q":"What does S3 Versioning provide?","options":["Multiple versions of an object to help recover from overwrite or deletion","Automatic relational queries","A mounted block device","Free permanent storage"],"answer":"Multiple versions of an object to help recover from overwrite or deletion","explanation":"Noncurrent versions continue to consume storage, so lifecycle management is important."},{"q":"What is required for S3 replication between source and destination buckets?","options":["Versioning enabled on both buckets","Both buckets must be public","An EC2 instance in each bucket","The same bucket name"],"answer":"Versioning enabled on both buckets","explanation":"S3 replication uses versioned objects and requires versioning at both ends."},{"q":"Which S3 class is designed for unknown or changing access patterns?","options":["S3 Intelligent-Tiering","S3 One Zone-IA only","EBS gp3","EFS Regional"],"answer":"S3 Intelligent-Tiering","explanation":"It monitors eligible objects and moves them across access tiers, with monitoring and other class-specific charges."},{"q":"Which statement about EBS is correct?","options":["A volume and attached instance normally must be in the same AZ","Every volume is Regional and mounts in all AZs","EBS is object storage","EBS data always disappears when an instance stops"],"answer":"A volume and attached instance normally must be in the same AZ","explanation":"Snapshots are Regional and can create new volumes in other AZs."},{"q":"Which EBS volume type is the normal general-purpose SSD choice with independently configurable performance?","options":["gp3","sc1","st1","Instance store"],"answer":"gp3","explanation":"gp3 separates baseline size from configurable IOPS and throughput within supported limits."},{"q":"What does an EBS snapshot provide?","options":["An incremental service-managed backup that can create volumes in other AZs","A live shared NFS mount","A load-balancer listener","A DynamoDB partition"],"answer":"An incremental service-managed backup that can create volumes in other AZs","explanation":"Application-consistent procedures and tested restoration are still required."},{"q":"Which service provides managed shared NFS storage for Linux workloads?","options":["Amazon EFS","Amazon EBS","Amazon S3 Glacier","Amazon DynamoDB"],"answer":"Amazon EFS","explanation":"Regional EFS can serve clients across AZs through mount targets, while One Zone has a different resilience profile."},{"q":"What is the primary purpose of an RDS Multi-AZ DB instance deployment?","options":["High availability and automatic failover","Serving read traffic from its standby","Object archival","Container scheduling"],"answer":"High availability and automatic failover","explanation":"The synchronous standby is not a read-scaling target; read replicas serve that purpose."},{"q":"What is the primary purpose of an RDS read replica?","options":["Asynchronous read scaling and selected DR or migration patterns","Synchronous standby-only failover","Encrypting EBS volumes","Storing static website files"],"answer":"Asynchronous read scaling and selected DR or migration patterns","explanation":"Replica lag exists, and promotion makes the replica independent."},{"q":"Which description fits Amazon Aurora?","options":["A MySQL- or PostgreSQL-compatible managed relational database with distributed cluster storage","A block-storage volume","A DNS resolver","A container registry"],"answer":"A MySQL- or PostgreSQL-compatible managed relational database with distributed cluster storage","explanation":"Aurora separates database compute instances from its cluster storage layer and exposes writer and reader endpoints."},{"q":"What should drive DynamoDB partition-key design?","options":["Known access patterns and even distribution of data and traffic","Alphabetical table names","EC2 instance size","The number of IAM users"],"answer":"Known access patterns and even distribution of data and traffic","explanation":"Poor partition keys can produce hot partitions and limit scalability."},{"q":"Why is DynamoDB Query normally preferable to Scan?","options":["Query uses key conditions to read targeted items, while Scan reads broadly","Query always modifies items","Scan is strongly consistent only","Query requires no key design"],"answer":"Query uses key conditions to read targeted items, while Scan reads broadly","explanation":"Scan consumes capacity across many items and is usually inefficient for application access paths."},{"q":"Which consistency is available for reads from a DynamoDB global secondary index?","options":["Eventually consistent reads","Strongly consistent reads only","No reads","Relational serializable reads"],"answer":"Eventually consistent reads","explanation":"Strongly consistent reads are not supported on GSIs; table and LSI operations have different supported options."},{"q":"Which statement correctly distinguishes replication from backup?","options":["Replication improves availability, while an independent tested backup supports recovery from deletion or corruption","They are always identical","Replication guarantees recovery from every mistake","A backup must serve live read traffic"],"answer":"Replication improves availability, while an independent tested backup supports recovery from deletion or corruption","explanation":"Bad writes and deletions may replicate, so restoration from protected backups must be tested separately."}];
+
+    const state={questions:[],secondsRemaining:25*60,timerId:null,submitted:false};
+    const quizForm=document.getElementById("quizForm"),progressBar=document.getElementById("progressBar"),progressLabel=document.getElementById("progressLabel"),timerElement=document.getElementById("timer"),statusLabel=document.getElementById("statusLabel"),submitButton=document.getElementById("submitButton"),reattemptButton=document.getElementById("reattemptButton"),resultCard=document.getElementById("resultCard"),scoreText=document.getElementById("scoreText"),scoreDetail=document.getElementById("scoreDetail"),resultMessage=document.getElementById("resultMessage");
+    function shuffle(items){const result=[...items];for(let index=result.length-1;index>0;index-=1){const swapIndex=Math.floor(Math.random()*(index+1));[result[index],result[swapIndex]]=[result[swapIndex],result[index]]}return result}
+    function createAttempt(){clearInterval(state.timerId);state.questions=shuffle(quizData).map(q=>({...q,options:shuffle(q.options)}));state.secondsRemaining=25*60;state.submitted=false;resultCard.classList.remove("show");submitButton.disabled=false;statusLabel.textContent="In progress";renderQuestions();updateProgress();updateTimer();state.timerId=setInterval(tick,1000);window.scrollTo({top:0,behavior:"smooth"})}
+    function renderQuestions(){quizForm.innerHTML="";state.questions.forEach((question,questionIndex)=>{const card=document.createElement("section");card.className="question-card";card.dataset.questionIndex=questionIndex;const heading=document.createElement("h2"),number=document.createElement("span");number.className="question-number";number.textContent=`${questionIndex+1}.`;heading.append(number,document.createTextNode(` ${question.q}`));const options=document.createElement("div");options.className="options";question.options.forEach((optionText,optionIndex)=>{const label=document.createElement("label");label.className="option";label.dataset.option=optionText;const input=document.createElement("input");input.type="radio";input.name=`question-${questionIndex}`;input.value=optionText;input.id=`question-${questionIndex}-option-${optionIndex}`;input.addEventListener("change",updateProgress);const text=document.createElement("span");text.textContent=optionText;label.append(input,text);options.append(label)});const explanation=document.createElement("div");explanation.className="explanation";explanation.textContent=question.explanation;card.append(heading,options,explanation);quizForm.append(card)})}
+    function updateProgress(){const answered=quizForm.querySelectorAll('input[type="radio"]:checked').length;progressBar.style.width=`${answered/state.questions.length*100}%`;progressLabel.textContent=`${answered} of ${state.questions.length} answered`}
+    function updateTimer(){const minutes=Math.floor(state.secondsRemaining/60),seconds=state.secondsRemaining%60;timerElement.textContent=`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;timerElement.classList.toggle("warning",state.secondsRemaining<=300)}
+    function tick(){state.secondsRemaining-=1;updateTimer();if(state.secondsRemaining<=0){clearInterval(state.timerId);submitQuiz(true)}}
+    function submitQuiz(autoSubmitted=false){if(state.submitted)return;state.submitted=true;clearInterval(state.timerId);let correct=0;state.questions.forEach((question,questionIndex)=>{const card=quizForm.querySelector(`[data-question-index="${questionIndex}"]`),selected=card.querySelector('input[type="radio"]:checked'),labels=card.querySelectorAll(".option");labels.forEach(label=>{const option=label.dataset.option;if(option===question.answer)label.classList.add("correct");if(selected&&option===selected.value&&selected.value!==question.answer)label.classList.add("incorrect")});if(selected&&selected.value===question.answer)correct+=1;card.querySelectorAll("input").forEach(input=>{input.disabled=true});card.querySelector(".explanation").classList.add("show")});const percentage=Math.round(correct/state.questions.length*100);scoreText.textContent=`${percentage}%`;scoreDetail.textContent=`${correct} of ${state.questions.length} correct`;if(percentage>=90)resultMessage.textContent="Excellent — strong AWS compute, storage and databases fundamentals. Continue with hands-on compute and data labs.";else if(percentage>=80)resultMessage.textContent="Passed — review missed explanations and repeat the related AWS compute, storage and databases labs.";else if(percentage>=70)resultMessage.textContent="Developing — revisit weak topics, practice the commands, and reattempt.";else resultMessage.textContent="Foundation review required — study the notes, complete the lab, and try again.";submitButton.disabled=true;statusLabel.textContent=autoSubmitted?"Time expired":"Submitted";resultCard.classList.add("show");resultCard.scrollIntoView({behavior:"smooth",block:"center"})}
+    submitButton.addEventListener("click",()=>submitQuiz(false));reattemptButton.addEventListener("click",createAttempt);createAttempt();
+  </script>
+</body>
+</html>
