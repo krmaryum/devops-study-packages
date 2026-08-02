@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 25-question Ansible fundamentals quiz with timer, scoring, shuffled choices, and explanations.">
+  <title>Ansible Fundamentals — MCQ Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f; --panel: #101e31; --panel-2: #162740;
+      --text: #ecf4ff; --muted: #9eb0c8; --accent: #4fd1c5;
+      --accent-2: #60a5fa; --success: #34d399; --danger: #fb7185;
+      --warning: #fbbf24; --border: #29405f;
+      --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgb(37 99 235 / 18%), transparent 32rem), radial-gradient(circle at top left, rgb(20 184 166 / 13%), transparent 28rem), var(--bg); color: var(--text); line-height: 1.55; }
+    button, input { font: inherit; }
+    .container { width: min(980px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 60px; }
+    .hero, .toolbar, .question-card, .result-card { background: rgb(16 30 49 / 94%); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .hero { padding: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .76rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; }
+    .hero p { max-width: 760px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { padding: 14px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { font-size: 1.15rem; }
+    .toolbar { position: sticky; top: 10px; z-index: 5; margin: 18px 0; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+    .progress-track { height: 10px; background: #081322; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s ease; }
+    .toolbar-label { color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .timer { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .question-card { padding: 22px; margin-bottom: 16px; }
+    .question-card h2 { margin: 0 0 16px; font-size: 1.05rem; }
+    .question-number { color: var(--accent); margin-right: 6px; }
+    .options { display: grid; gap: 10px; }
+    .option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #0b1829; border: 1px solid var(--border); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .option:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .option:has(input:checked) { background: #12334b; border-color: var(--accent); }
+    .option.correct { background: rgb(16 90 68 / 45%); border-color: var(--success); }
+    .option.incorrect { background: rgb(120 28 52 / 40%); border-color: var(--danger); }
+    .option input { margin-top: 4px; accent-color: var(--accent); }
+    .explanation { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--accent-2); border-radius: 8px; background: #0a1728; color: var(--muted); }
+    .explanation.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0; }
+    .button { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 850; cursor: pointer; }
+    .primary { color: #03131d; background: linear-gradient(135deg, var(--accent), #7dd3fc); }
+    .secondary { color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .result-card { display: none; padding: 26px; margin: 20px 0; text-align: center; }
+    .result-card.show { display: block; }
+    .score { font-size: clamp(2.4rem, 8vw, 4.8rem); font-weight: 950; color: var(--accent); }
+    .result-message { color: var(--muted); }
+    .warning { color: var(--warning); font-weight: 750; }
+    footer { text-align: center; color: var(--muted); padding-top: 24px; }
+    footer a { color: var(--accent); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .toolbar { grid-template-columns: 1fr auto; } .toolbar > div:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Package 01 · Ansible Fundamentals</p>
+      <h1>Ansible Fundamentals MCQ Quiz</h1>
+      <p>Test Ansible architecture, inventories, ad hoc commands, playbooks, modules, variables, facts, handlers, templates, roles, Vault, validation, troubleshooting, and production safety. Questions and answer choices are shuffled on every attempt.</p>
+      <div class="stats">
+        <div class="stat"><span>Questions</span><strong>25</strong></div>
+        <div class="stat"><span>Time limit</span><strong>25 min</strong></div>
+        <div class="stat"><span>Passing score</span><strong>80%</strong></div>
+        <div class="stat"><span>Explanations</span><strong>Included</strong></div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Quiz status">
+      <div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="toolbar-label" id="progressLabel">0 of 25 answered</div>
+      </div>
+      <div>Time: <span class="timer" id="timer">25:00</span></div>
+      <div id="statusLabel">In progress</div>
+    </section>
+
+    <form id="quizForm"></form>
+
+    <div class="actions">
+      <button class="button primary" id="submitButton" type="button">Submit Quiz</button>
+      <button class="button secondary" id="reattemptButton" type="button">Reattempt</button>
+    </div>
+
+    <section class="result-card" id="resultCard" aria-live="polite">
+      <p class="eyebrow">Your Result</p>
+      <div class="score" id="scoreText">0%</div>
+      <h2 id="scoreDetail"></h2>
+      <p class="result-message" id="resultMessage"></p>
+    </section>
+
+    <footer>
+      <p>Prepared for Muhammad Khalid Khan · <a href="https://github.com/krmaryum">GitHub: krmaryum</a></p>
+    </footer>
+  </main>
+<script>
+const bank = [
+ {q:"What is Ansible mainly used for?",o:["IT automation and configuration management","Video editing","Spreadsheet calculation","Physical cable testing"],a:0,e:"Ansible automates provisioning, configuration, deployment, orchestration, and administration."},
+ {q:"On which system is Ansible normally installed?",o:["The control node","Every managed Linux node as a permanent agent","Only the database server","The network switch console"],a:0,e:"Commands and playbooks start from the control node; managed Linux nodes normally do not need an Ansible agent."},
+ {q:"What is an Ansible inventory?",o:["A list of managed hosts and groups","A log of failed passwords","A package repository","A filesystem backup"],a:0,e:"Inventory describes managed nodes, organizes them into groups, and may define related variables."},
+ {q:"Which transport does Ansible commonly use to manage Linux hosts?",o:["SSH","SMTP","SNMP only","FTP"],a:0,e:"Ansible commonly connects to POSIX managed nodes over SSH."},
+ {q:"What does idempotence mean in configuration automation?",o:["Repeated runs avoid unnecessary changes once the desired state exists","Every run must reboot the host","Tasks always run in random order","Only one server can be managed"],a:0,e:"An idempotent task converges on the requested state and does not report a change when that state already exists."},
+ {q:"Which language format is normally used for Ansible playbooks?",o:["YAML","SQL","HTML","Binary machine code"],a:0,e:"Playbooks are written in YAML, using indentation to represent structure."},
+ {q:"Which command tests Ansible connectivity and basic module execution?",o:["ansible all -m ansible.builtin.ping","ping -m ansible all","ansible-playbook --reboot","ssh --inventory all"],a:0,e:"The Ansible ping module checks login and module execution; it is not an ICMP ping."},
+ {q:"What does the -i option select?",o:["Inventory source","Interpreter output only","Installation directory","Interactive YAML editor"],a:0,e:"Use -i to tell Ansible which inventory file or source to use."},
+ {q:"What is an ad hoc Ansible command best suited to?",o:["A quick one-time task","A large reusable automation project","Encrypting every project file","Creating a role directory tree"],a:0,e:"Ad hoc commands are convenient for simple one-time operations; playbooks are better for repeatable automation."},
+ {q:"Which keyword selects the hosts for a play?",o:["hosts","nodes","targets_file","inventory_name"],a:0,e:"The hosts keyword contains the inventory pattern targeted by a play."},
+ {q:"What does become: true commonly request on Linux?",o:["Privilege escalation, usually through sudo","A new SSH key","Fact deletion","YAML conversion"],a:0,e:"become enables privilege escalation so permitted tasks can run with elevated rights."},
+ {q:"Which module is best for ensuring a service is started and enabled?",o:["ansible.builtin.service","ansible.builtin.debug","ansible.builtin.copy","ansible.builtin.command"],a:0,e:"The service module manages service state and boot enablement through a common interface."},
+ {q:"Why should file modes such as 0644 usually be quoted in YAML?",o:["To prevent unintended numeric interpretation","To encrypt the permission","To make the file executable","To disable ownership"],a:0,e:"Quoting a mode such as \"0644\" preserves the intended permission notation across YAML parsing behavior."},
+ {q:"What does register do in a task?",o:["Stores the task result in a variable","Registers a new managed host permanently","Creates a user account","Starts a handler immediately"],a:0,e:"register captures a module's returned result, including fields such as stdout, rc, changed, and failed."},
+ {q:"When does a notified handler normally run?",o:["When the notifying task reports changed","Before inventory is read","On every task whether changed or not","Only after the control node reboots"],a:0,e:"Handlers are normally queued by a changed task and run once at the end of the relevant play section."},
+ {q:"What is the main difference between copy and template?",o:["template renders Jinja expressions; copy normally transfers static content","copy works only on Windows","template cannot set permissions","copy always restarts services"],a:0,e:"The template module renders a Jinja template, while copy is used for static files or content."},
+ {q:"Which keyword repeats a task for several items?",o:["loop","notify","become","gather_facts"],a:0,e:"loop runs a task once for each supplied item, referenced by default as item."},
+ {q:"Which keyword controls whether a task should run based on an expression?",o:["when","until_host","case","decision"],a:0,e:"A when condition decides whether Ansible executes or skips the task for each host."},
+ {q:"What is an Ansible role?",o:["A standardized structure for reusable automation content","An SSH user password","A replacement for inventory","A single shell command"],a:0,e:"Roles organize related tasks, handlers, variables, defaults, files, and templates into a reusable structure."},
+ {q:"What is Ansible Vault designed to do?",o:["Encrypt sensitive Ansible data at rest","Scan ports on managed hosts","Replace SSH with FTP","Make all task output public"],a:0,e:"Vault encrypts files or variables at rest; execution and logging still require careful secret handling."},
+ {q:"Which command checks playbook YAML and Ansible syntax without running tasks?",o:["ansible-playbook site.yml --syntax-check","ansible site.yml --install","ansible-vault site.yml --check","ansible-inventory site.yml --run"],a:0,e:"--syntax-check parses the playbook but does not execute its tasks."},
+ {q:"What is the purpose of --check?",o:["Predict changes without normally applying them, where supported","Delete failed hosts","Force every handler to fail","Install Ansible updates"],a:0,e:"Check mode simulates intended changes where modules support it; it is useful but not a complete guarantee."},
+ {q:"Which command helps preview the hosts targeted by a playbook?",o:["ansible-playbook site.yml --list-hosts","ansible-doc --hosts site.yml","ansible-vault --hosts site.yml","ssh --list-hosts site.yml"],a:0,e:"--list-hosts displays matched hosts without running the playbook's tasks."},
+ {q:"A host returns UNREACHABLE. What should you check first?",o:["Network path, SSH, hostname/IP, user, and key","Jinja color theme","Role folder comments","Quiz timer"],a:0,e:"UNREACHABLE usually indicates connection or authentication problems before normal task execution."},
+ {q:"Which is the safest general approach for a production playbook run?",o:["Review, validate targets, test, preview, use a canary, and verify afterward","Run against all hosts immediately as root","Disable every security check permanently","Store plaintext passwords in Git"],a:0,e:"Controlled testing, target verification, canary execution, rollback preparation, and post-run checks reduce operational risk."}
+];
+const quizData = bank.map((item) => ({
+  q: item.q,
+  options: item.o,
+  answer: item.o[item.a],
+  explanation: item.e
+}));
+
+const state = {
+  questions: [],
+  secondsRemaining: 25 * 60,
+  timerId: null,
+  submitted: false
+};
+
+const quizForm = document.getElementById("quizForm");
+const progressBar = document.getElementById("progressBar");
+const progressLabel = document.getElementById("progressLabel");
+const timerElement = document.getElementById("timer");
+const statusLabel = document.getElementById("statusLabel");
+const submitButton = document.getElementById("submitButton");
+const reattemptButton = document.getElementById("reattemptButton");
+const resultCard = document.getElementById("resultCard");
+const scoreText = document.getElementById("scoreText");
+const scoreDetail = document.getElementById("scoreDetail");
+const resultMessage = document.getElementById("resultMessage");
+
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+  }
+  return result;
+}
+
+function createAttempt() {
+  clearInterval(state.timerId);
+  state.questions = shuffle(quizData).map((question) => ({
+    ...question,
+    options: shuffle(question.options)
+  }));
+  state.secondsRemaining = 25 * 60;
+  state.submitted = false;
+  resultCard.classList.remove("show");
+  submitButton.disabled = false;
+  statusLabel.textContent = "In progress";
+  renderQuestions();
+  updateProgress();
+  updateTimer();
+  state.timerId = setInterval(tick, 1000);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderQuestions() {
+  quizForm.innerHTML = "";
+  state.questions.forEach((question, questionIndex) => {
+    const card = document.createElement("section");
+    card.className = "question-card";
+    card.dataset.questionIndex = questionIndex;
+
+    const heading = document.createElement("h2");
+    const number = document.createElement("span");
+    number.className = "question-number";
+    number.textContent = `${questionIndex + 1}.`;
+    heading.append(number, document.createTextNode(` ${question.q}`));
+
+    const options = document.createElement("div");
+    options.className = "options";
+    question.options.forEach((optionText, optionIndex) => {
+      const label = document.createElement("label");
+      label.className = "option";
+      label.dataset.option = optionText;
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = `question-${questionIndex}`;
+      input.value = optionText;
+      input.id = `question-${questionIndex}-option-${optionIndex}`;
+      input.addEventListener("change", updateProgress);
+
+      const text = document.createElement("span");
+      text.textContent = optionText;
+      label.append(input, text);
+      options.append(label);
+    });
+
+    const explanation = document.createElement("div");
+    explanation.className = "explanation";
+    explanation.textContent = question.explanation;
+    card.append(heading, options, explanation);
+    quizForm.append(card);
+  });
+}
+
+function updateProgress() {
+  const answered = quizForm.querySelectorAll('input[type="radio"]:checked').length;
+  const percentage = (answered / state.questions.length) * 100;
+  progressBar.style.width = `${percentage}%`;
+  progressLabel.textContent = `${answered} of ${state.questions.length} answered`;
+}
+
+function updateTimer() {
+  const minutes = Math.floor(state.secondsRemaining / 60);
+  const seconds = state.secondsRemaining % 60;
+  timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  timerElement.classList.toggle("warning", state.secondsRemaining <= 300);
+}
+
+function tick() {
+  state.secondsRemaining -= 1;
+  updateTimer();
+  if (state.secondsRemaining <= 0) {
+    clearInterval(state.timerId);
+    submitQuiz(true);
+  }
+}
+
+function submitQuiz(autoSubmitted = false) {
+  if (state.submitted) return;
+  state.submitted = true;
+  clearInterval(state.timerId);
+  let correct = 0;
+
+  state.questions.forEach((question, questionIndex) => {
+    const card = quizForm.querySelector(`[data-question-index="${questionIndex}"]`);
+    const selected = card.querySelector('input[type="radio"]:checked');
+    const labels = card.querySelectorAll(".option");
+    labels.forEach((label) => {
+      const option = label.dataset.option;
+      if (option === question.answer) label.classList.add("correct");
+      if (selected && option === selected.value && selected.value !== question.answer) label.classList.add("incorrect");
+    });
+    if (selected && selected.value === question.answer) correct += 1;
+    card.querySelectorAll("input").forEach((input) => { input.disabled = true; });
+    card.querySelector(".explanation").classList.add("show");
+  });
+
+  const percentage = Math.round((correct / state.questions.length) * 100);
+  scoreText.textContent = `${percentage}%`;
+  scoreDetail.textContent = `${correct} of ${state.questions.length} correct`;
+  if (percentage >= 90) {
+    resultMessage.textContent = "Excellent — strong Ansible fundamentals. Continue with hands-on playbook scenarios.";
+  } else if (percentage >= 80) {
+    resultMessage.textContent = "Passed — review missed explanations and repeat the related Ansible labs.";
+  } else if (percentage >= 70) {
+    resultMessage.textContent = "Developing — revisit weak topics, practice the commands, and reattempt.";
+  } else {
+    resultMessage.textContent = "Foundation review required — study the notes, complete the lab, and try again.";
+  }
+  submitButton.disabled = true;
+  statusLabel.textContent = autoSubmitted ? "Time expired" : "Submitted";
+  resultCard.classList.add("show");
+  resultCard.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+submitButton.addEventListener("click", () => submitQuiz(false));
+reattemptButton.addEventListener("click", createAttempt);
+createAttempt();
+</script>
+</body>
+</html>
