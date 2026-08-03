@@ -16,6 +16,8 @@ Cloud use karne se application automatically secure, highly available ya cheap n
 
 **IaaS** mein customer zyada stack manage karta hai. EC2 mein guest operating system, patches aur application customer ki zimmedari hain. **PaaS/managed platform** mein provider zyada infrastructure sambhalta hai, jaise RDS. **SaaS** ready application hoti hai. **Serverless** mein aap code ya configuration par focus karte hain aur AWS runtime provision aur scale karta hai, jaise Lambda. Serverless ka matlab servers khatam hona nahi; servers customer se abstract ho jate hain.
 
+[More information Click here.](./md/AWS-Service-Models-Study-Notes-Roman-Urdu.md)
+
 ## 3. Region, AZ aur edge
 
 **Region** ek alag geographic area hai. Har Region mein multiple isolated **Availability Zones (AZs)** hoti hain. Ek AZ ek ya zyada data centres par mushtamil ho sakti hai. **Edge locations** content ko users ke qareeb deliver karti hain.

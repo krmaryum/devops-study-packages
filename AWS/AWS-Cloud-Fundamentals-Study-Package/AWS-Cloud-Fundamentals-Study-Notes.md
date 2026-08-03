@@ -24,6 +24,8 @@ Cloud does not automatically make a system secure, highly available, or inexpens
 
 The more managed a service is, the less infrastructure the customer operates, but the customer always remains responsible for data, identities, permissions, and secure configuration appropriate to the service.
 
+[More information Click here.](./md/AWS-Service-Models-Study-Notes.md)
+
 ## 3. AWS global infrastructure
 
 An **AWS Region** is a separate geographic area. Each Region contains multiple isolated **Availability Zones (AZs)** connected by low-latency links. An AZ consists of one or more data centres. **Edge locations** and regional edge caches place content and network services closer to users.
