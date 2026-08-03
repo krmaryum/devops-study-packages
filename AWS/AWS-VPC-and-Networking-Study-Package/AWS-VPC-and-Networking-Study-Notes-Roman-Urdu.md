@@ -6,6 +6,8 @@ Amazon VPC AWS ke andar logically isolated virtual network hai. Aap IP ranges, s
 
 Network design service names se nahi, traffic flows se shuru karein: connection kaun initiate karega, destination kya hai, protocol/port kya hai, DNS name kya hai, trust boundary kahan hai aur kitni availability chahiye.
 
+[More information Click here](./md/Amazon-VPC-and-Traffic-Flow-Design-Study-Notes-Roman-Urdu.md)
+
 ## 2. CIDR aur IP planning
 
 CIDR address range aur prefix length show karta hai. Chhota prefix number bari network ko represent karta hai. `10.0.0.0/16`, `10.0.1.0/24` se bara network hai.

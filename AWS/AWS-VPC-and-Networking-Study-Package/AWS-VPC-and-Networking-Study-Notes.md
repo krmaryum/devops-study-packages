@@ -8,6 +8,8 @@ A nondefault VPC automatically receives a main route table, default network ACL,
 
 VPC design should begin with workload flows: who initiates each connection, destination, protocol, port, DNS name, trust boundary, availability requirement, and expected volume. A diagram without flows is not a network design.
 
+[More Information Click here](./md/Amazon-VPC-and-Traffic-Flow-Design-Study-Notes.md)
+
 ## 2. IPv4, IPv6, and CIDR planning
 
 CIDR notation combines an address and prefix length. A smaller prefix number represents a larger network. For example, `10.0.0.0/16` is larger than `10.0.1.0/24`.
