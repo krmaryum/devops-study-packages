@@ -73,13 +73,90 @@ Is VPC range se aap chhoti subnet ranges create kar sakte hain:
 
 ```mermaid
 flowchart TB
-    R["AWS Region: us-east-1"] --> V["VPC: 10.0.0.0/16"]
-    V --> AZA["Availability Zone A"]
-    V --> AZB["Availability Zone B"]
-    AZA --> PUBA["Public Subnet<br/>10.0.1.0/24"]
-    AZA --> APPA["Private App Subnet<br/>10.0.2.0/24"]
-    AZB --> PUBB["Public Subnet<br/>10.0.3.0/24"]
-    AZB --> APPB["Private App Subnet<br/>10.0.4.0/24"]
+    USERS["👥 Internet Users"]
+    AWS_S3["🪣 Amazon S3"]
+
+    subgraph REGION["🌎 AWS Region: us-east-1"]
+        direction TB
+
+        subgraph VPC["☁️ VPC: 10.0.0.0/16"]
+            direction TB
+
+            IGW["🌐 Internet Gateway"]
+            ALB["⚖️ Application Load Balancer<br/>HTTPS: TCP 443"]
+
+            subgraph AZA["🏢 Availability Zone A"]
+                direction TB
+
+                subgraph PUBA["Public Subnet<br/>10.0.1.0/24"]
+                    ALBA["⚖️ ALB Node"]
+                    NATA["↗️ NAT Gateway A"]
+                end
+
+                subgraph APPSA["Private App Subnet<br/>10.0.2.0/24"]
+                    APP1["🖥️ Application EC2-A"]
+                end
+            end
+
+            subgraph AZB["🏢 Availability Zone B"]
+                direction TB
+
+                subgraph PUBB["Public Subnet<br/>10.0.3.0/24"]
+                    ALBB["⚖️ ALB Node"]
+                    NATB["↗️ NAT Gateway B"]
+                end
+
+                subgraph APPSB["Private App Subnet<br/>10.0.4.0/24"]
+                    APP2["🖥️ Application EC2-B"]
+                end
+            end
+
+            S3EP["🔐 S3 Gateway VPC Endpoint"]
+
+            IGW --> ALB
+            ALB --> ALBA
+            ALB --> ALBB
+
+            ALBA -->|"App traffic"| APP1
+            ALBB -->|"App traffic"| APP2
+
+            APP1 -->|"Outbound internet"| NATA
+            APP2 -->|"Outbound internet"| NATB
+
+            NATA --> IGW
+            NATB --> IGW
+
+            APP1 -->|"Private S3 access"| S3EP
+            APP2 -->|"Private S3 access"| S3EP
+        end
+    end
+
+    USERS -->|"HTTPS 443"| IGW
+    S3EP --> AWS_S3
+
+    style REGION fill:#172554,stroke:#60a5fa,stroke-width:4px,color:#ffffff
+    style VPC fill:#164e63,stroke:#22d3ee,stroke-width:4px,color:#ffffff
+
+    style AZA fill:#3b0764,stroke:#c084fc,stroke-width:3px,color:#ffffff
+    style AZB fill:#3b0764,stroke:#c084fc,stroke-width:3px,color:#ffffff
+
+    style PUBA fill:#14532d,stroke:#4ade80,stroke-width:3px,color:#ffffff
+    style PUBB fill:#14532d,stroke:#4ade80,stroke-width:3px,color:#ffffff
+
+    style APPSA fill:#1e3a8a,stroke:#60a5fa,stroke-width:3px,color:#ffffff
+    style APPSB fill:#1e3a8a,stroke:#60a5fa,stroke-width:3px,color:#ffffff
+
+    classDef gateway fill:#9a3412,stroke:#fb923c,stroke-width:3px,color:#ffffff
+    classDef loadBalancer fill:#6b21a8,stroke:#d8b4fe,stroke-width:3px,color:#ffffff
+    classDef application fill:#1d4ed8,stroke:#93c5fd,stroke-width:3px,color:#ffffff
+    classDef endpoint fill:#115e59,stroke:#5eead4,stroke-width:3px,color:#ffffff
+    classDef external fill:#374151,stroke:#d1d5db,stroke-width:3px,color:#ffffff
+
+    class IGW,NATA,NATB gateway
+    class ALB,ALBA,ALBB loadBalancer
+    class APP1,APP2 application
+    class S3EP endpoint
+    class USERS,AWS_S3 external
 ```
 
 Yeh diagram do important rules dikhata hai:
