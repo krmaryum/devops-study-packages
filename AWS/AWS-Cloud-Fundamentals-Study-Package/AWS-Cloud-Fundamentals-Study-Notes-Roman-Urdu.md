@@ -24,6 +24,8 @@ Cloud use karne se application automatically secure, highly available ya cheap n
 
 Region select karte waqt compliance, data residency, user latency, required service ki availability aur price dekhein. VPC Regional hota hai lekin subnet sirf ek AZ mein hota hai. Application ko kam az kam do AZs mein deploy karna AZ failure se protection deta hai. Multi-Region design aur zyada resilience de sakta hai, magar cost aur complexity bhi barhata hai.
 
+[More information Click here.](./md/AWS-Regions-Availability-Zones-and-Edge-Locations-Study-Notes-Roman-Urdu.md)
+
 ## 4. Shared Responsibility Model
 
 AWS **security of the cloud** ka zimmedar hai: data centres, physical hardware, base networking aur AWS service infrastructure. Customer **security in the cloud** ka zimmedar hai: data, users, permissions, encryption choices, workload aur configuration.

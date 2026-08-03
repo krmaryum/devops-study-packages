@@ -32,6 +32,8 @@ An **AWS Region** is a separate geographic area. Each Region contains multiple i
 
 Choose a Region by considering compliance and data residency, latency, service availability, resilience requirements, and price. A VPC is Regional, but every subnet belongs to exactly one AZ. Deploying application instances across two or more AZs protects against an AZ failure. Multi-Region architecture can address larger disasters and global latency, but it adds cost and operational complexity.
 
+[More information Click here.](./md/AWS-Regions-Availability-Zones-and-Edge-Locations-Study-Notes.md)
+
 ## 4. Shared Responsibility Model
 
 AWS is responsible for **security of the cloud**: physical facilities, hardware, networking, and the infrastructure that runs AWS services. The customer is responsible for **security in the cloud**: data, identities, access policies, configuration, encryption choices, and workloads.
